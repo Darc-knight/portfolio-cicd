@@ -1,0 +1,8 @@
+
+services:
+  portfolio:
+    image: amasiatu/portfolio-cicd:latest
+    container_name: portfolio-website
+    ports:
+      - "8081:80"
+    restart: unless-stopped

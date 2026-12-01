@@ -1,4 +1,5 @@
 
+
 name: Build and Deploy Portfolio
 
 on:
@@ -29,3 +30,20 @@ jobs:
           tags: |
             amasiatu/portfolio-cicd:latest
             amasiatu/portfolio-cicd:${{ github.sha }}
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to EC2 using Docker Compose
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /opt/portfolio-cicd
+            git pull origin main
+            sudo docker compose pull
+            sudo docker compose up -d
